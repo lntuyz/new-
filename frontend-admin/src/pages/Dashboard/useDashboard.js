@@ -1,5 +1,5 @@
 // ===============================================
-// FILE: src/pages/Dashboard/useDashboard.js
+// FILE: src/pages/Dashboard/useDashboard.js - FIXED
 // ===============================================
 import { useState, useEffect } from "react";
 import { message } from "antd";
@@ -17,7 +17,7 @@ export const useDashboard = () => {
   );
   const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
 
-  // Branch Admin Data - CHỈ DOANH THU
+  // Branch Admin Data
   const [branchStats, setBranchStats] = useState({
     amount: 0,
   });
@@ -45,12 +45,6 @@ export const useDashboard = () => {
   const loadDashboardData = async () => {
     try {
       setLoading(true);
-      console.log("[useDashboard] Loading data for:", {
-        isSuperAdmin,
-        isAdmin,
-        month: selectedMonth,
-        year: selectedYear,
-      });
 
       if (isSuperAdmin) {
         await loadSuperAdminData();
@@ -66,8 +60,6 @@ export const useDashboard = () => {
   };
 
   const loadBranchAdminData = async () => {
-    console.log("[useDashboard] Loading Branch Admin data...");
-
     try {
       const [amountRes, orderStatusRes, topProductsRes, customerGrowthRes] =
         await Promise.all([
@@ -89,13 +81,6 @@ export const useDashboard = () => {
           dashboardApi.getCustomerGrowth(),
         ]);
 
-      console.log("[useDashboard] Branch data:", {
-        amount: amountRes.data,
-        orderStatus: orderStatusRes.data,
-        topProducts: topProductsRes.data,
-        customerGrowth: customerGrowthRes.data,
-      });
-
       setBranchStats({
         amount: amountRes.data || 0,
       });
@@ -112,21 +97,13 @@ export const useDashboard = () => {
   };
 
   const loadSuperAdminData = async () => {
-    console.log("[useDashboard] Loading Super Admin data...");
-
     try {
-      
+      // ✅ FIX: Truyền month và year vào API calls
       const [revenueRes, orderStatsRes, revenueChartRes] = await Promise.all([
         dashboardApi.getRevenuePerBranch(selectedMonth, selectedYear),
         dashboardApi.getOrderStats(selectedMonth, selectedYear),
         dashboardApi.getRevenueChart("month", selectedMonth, selectedYear),
       ]);
-
-      console.log("[useDashboard] Super Admin data:", {
-        revenue: revenueRes.data,
-        orderStats: orderStatsRes.data,
-        revenueChart: revenueChartRes.data,
-      });
 
       setRevenuePerBranch(revenueRes.data || []);
       setOrderStats(orderStatsRes.data || []);
